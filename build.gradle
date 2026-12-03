@@ -30,9 +30,9 @@ allprojects {
         mavenCentral()
     }
 
-    group = 'com.z2systems.neon'
+    group = 'com.z2systems.thirdparty'
     def isRelease = Boolean.valueOf(project.hasProperty("release") ? project.property("release") as String : "false")
-    version = '5.2.4' + (isRelease ? "" : "-SNAPSHOT")
+    version = '5.2.6' + (isRelease ? "" : "-SNAPSHOT")
 }
 
 apply plugin: "net.wooga.github"
@@ -96,12 +96,15 @@ subprojects {
 
     publishing {
         repositories {
+            def serverId = 'thirdparty'
+            def repoUrl = 'https://nexus.neonuat.com/nexus/content/repositories/thirdparty/'
+            def server = new XmlSlurper().parse(new File(System.getProperty('user.home'), '.m2/settings.xml')).servers.server.find { it.id.text() == serverId }
             maven {
-                name = "Snapshot"
-                url "https://oss.jfrog.org/artifactory/oss-snapshot-local"
-                credentials(PasswordCredentials) {
-                    username = bintray.user
-                    password = bintray.key
+                name = serverId
+                url repoUrl
+                credentials {
+                    username = server.username.text()
+                    password = server.password.text()
                 }
             }
         }
